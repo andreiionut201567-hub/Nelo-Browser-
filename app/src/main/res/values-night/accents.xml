@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="NeloAccent1">
+        <item name="colorPrimary">#00875A</item>
+        <item name="neloAccent">#00875A</item>
+        <item name="neloAccentSoft">#0B2B26</item>
+    </style>
+    <style name="NeloAccent2">
+        <item name="colorPrimary">#7C3AED</item>
+        <item name="neloAccent">#7C3AED</item>
+        <item name="neloAccentSoft">#261A46</item>
+    </style>
+    <style name="NeloAccent3">
+        <item name="colorPrimary">#B4536B</item>
+        <item name="neloAccent">#B4536B</item>
+        <item name="neloAccentSoft">#332029</item>
+    </style>
+    <style name="NeloAccent4">
+        <item name="colorPrimary">#9A6B0F</item>
+        <item name="neloAccent">#9A6B0F</item>
+        <item name="neloAccentSoft">#2D2515</item>
+    </style>
+    <style name="NeloAccent5">
+        <item name="colorPrimary">#B91C3C</item>
+        <item name="neloAccent">#B91C3C</item>
+        <item name="neloAccentSoft">#34131F</item>
+    </style>
+    <style name="NeloAccent6">
+        <item name="colorPrimary">#0E7C86</item>
+        <item name="neloAccent">#0E7C86</item>
+        <item name="neloAccentSoft">#0E292F</item>
+    </style>
+    <style name="NeloAccent7">
+        <item name="colorPrimary">#5B6B84</item>
+        <item name="neloAccent">#5B6B84</item>
+        <item name="neloAccentSoft">#1F252F</item>
+    </style>
+</resources>
