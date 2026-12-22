@@ -87,7 +87,7 @@ class OnboardingActivity : AppCompatActivity() {
             isAllCaps = false
             cornerRadius = dp(28)
             minimumHeight = dp(52)
-            backgroundTintList = ColorStateList.valueOf(Accent.primary(this))
+            backgroundTintList = ColorStateList.valueOf(Accent.primary(this@OnboardingActivity))
             setTextColor(Color.WHITE)
         }
         root.addView(primary, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -99,8 +99,8 @@ class OnboardingActivity : AppCompatActivity() {
             cornerRadius = dp(28)
             minimumHeight = dp(52)
             backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
-            setTextColor(Accent.primary(this))
-            strokeColor = ColorStateList.valueOf(Accent.primary(this))
+            setTextColor(Accent.primary(this@OnboardingActivity))
+            strokeColor = ColorStateList.valueOf(Accent.primary(this@OnboardingActivity))
             strokeWidth = dp(2)
         }
         root.addView(secondary, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {

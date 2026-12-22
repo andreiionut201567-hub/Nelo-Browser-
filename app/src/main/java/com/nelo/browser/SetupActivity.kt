@@ -76,7 +76,7 @@ class SetupActivity : AppCompatActivity() {
         options = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(ScrollView(this).apply { addView(options) }, LinearLayout.LayoutParams(-1, 0, 1f))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        back = MaterialButton(this, null, R.attr.materialButtonOutlinedStyle).apply {
+        back = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = getString(R.string.back); cornerRadius = dp(28); setOnClickListener { if (step > 0) { step--; render() } }
         }
         next = MaterialButton(this).apply {
