@@ -384,6 +384,8 @@ class MainActivity : AppCompatActivity() {
             else -> Mascot.WELCOME
         }
         showLayer(b.homeLayer, b.homeMascot, homeKind, home)
+        // Pe ecranul de start, WebView-ul gol se desena negru și acoperea wallpaperul.
+        b.swipe.visibility = if (home) View.GONE else View.VISIBLE
         if (home) b.homeMascot.play(homeKind)
         showLayer(b.offlineLayer, b.offlineMascot, Mascot.OFFLINE, !locked && t.error != null)
         showLayer(b.loadingLayer, b.loadingMascot, Mascot.SEARCHING,

@@ -23,7 +23,7 @@ class Prefs(context: Context) {
     var langInit by bool("langInit", false)
     var accent by str("accent", "royal")
     var wallpaper by str("wallpaper", "")        // "" = fără, "preset:<nume>", "file:<nume>"
-    var wallDim by int("wallDim", 30)
+    var wallDim by int("wallDim", 12)
     var glass by bool("glass", false)
     var desktopDefault by bool("desktopDefault", false)
     var quickTools by str("quickTools", "bookmarks,blocked,downloads,share,screenshot,desktop,incognito,ultra")
