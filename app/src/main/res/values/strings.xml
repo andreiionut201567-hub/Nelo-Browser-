@@ -357,20 +357,6 @@
     <string name="set_accent">Accent color</string>
     <string name="set_accent_sub">Premium colors for the whole app, logo and animations</string>
     <string name="accent_note">The color changes buttons, switches, icons, the logo and every Nelo animation.</string>
-    <string name="set_wallpaper">Wallpaper</string>
-    <string name="set_wallpaper_sub">Mountains, nature, minimal, or your own photo or GIF</string>
-    <string name="wp_none">None</string>
-    <string name="wp_mountains">Mountains at dusk</string>
-    <string name="wp_forest">Misty forest</string>
-    <string name="wp_dunes">Desert dunes</string>
-    <string name="wp_ocean">Calm ocean</string>
-    <string name="wp_night">Starry night</string>
-    <string name="wp_minimal">Minimal soft</string>
-    <string name="wp_gallery">Choose from gallery</string>
-    <string name="wp_gallery_sub">A photo or an animated GIF from your phone</string>
-    <string name="wp_dim">Wallpaper dimming</string>
-    <string name="glass_title">Frosted glass</string>
-    <string name="glass_sub">Translucent bars and panels with a soft glass look (real blur on Android 12+)</string>
     <string name="set_tools">Quick tools</string>
     <string name="set_tools_sub">Choose the shortcuts shown on the home page</string>
     <string name="tools_title">Quick tools</string>
@@ -415,8 +401,6 @@
     <string name="su_lang_sub">Nelo starts in English by default.</string>
     <string name="su_accent_title">Choose your color</string>
     <string name="su_accent_sub">Premium accents for the whole app, logo and animations.</string>
-    <string name="su_wall_title">Make it yours</string>
-    <string name="su_wall_sub">Wallpaper for the home page, and optional frosted glass.</string>
     <string name="su_tools_title">Quick tools</string>
     <string name="su_tools_sub">Pick the shortcuts shown on your home page.</string>
     <string name="su_ultra_title">Need for speed?</string>
@@ -426,4 +410,6 @@
     <string name="su_done_title">All set!</string>
     <string name="su_done_sub">Your Nelo is ready.</string>
     <string name="su_done_text">You can change everything later in Settings → Quick setup.</string>
+    <string name="glass_title">Frosted glass</string>
+    <string name="glass_sub">Translucent bars and panels with a soft glass look (real blur on Android 12+)</string>
 </resources>

@@ -357,20 +357,6 @@
     <string name="set_accent">Culoare de accent</string>
     <string name="set_accent_sub">Culori premium pentru toată aplicația, logo și animații</string>
     <string name="accent_note">Culoarea schimbă butoanele, comutatoarele, iconițele, logoul și toate animațiile Nelo.</string>
-    <string name="set_wallpaper">Wallpaper</string>
-    <string name="set_wallpaper_sub">Munți, natură, minimalist sau poza ta ori un GIF</string>
-    <string name="wp_none">Fără</string>
-    <string name="wp_mountains">Munți la apus</string>
-    <string name="wp_forest">Pădure în ceață</string>
-    <string name="wp_dunes">Dune de deșert</string>
-    <string name="wp_ocean">Ocean liniștit</string>
-    <string name="wp_night">Noapte înstelată</string>
-    <string name="wp_minimal">Minimalist blând</string>
-    <string name="wp_gallery">Alege din galerie</string>
-    <string name="wp_gallery_sub">O poză sau un GIF animat din telefon</string>
-    <string name="wp_dim">Întunecarea wallpaperului</string>
-    <string name="glass_title">Sticlă mată</string>
-    <string name="glass_sub">Bare și panouri translucide cu aspect de sticlă (blur real pe Android 12+)</string>
     <string name="set_tools">Unelte rapide</string>
     <string name="set_tools_sub">Alege scurtăturile de pe pagina principală</string>
     <string name="tools_title">Unelte rapide</string>
@@ -415,8 +401,6 @@
     <string name="su_lang_sub">Nelo pornește implicit în engleză.</string>
     <string name="su_accent_title">Alege culoarea</string>
     <string name="su_accent_sub">Accente premium pentru toată aplicația, logo și animații.</string>
-    <string name="su_wall_title">Fă-l al tău</string>
-    <string name="su_wall_sub">Wallpaper pentru pagina principală și, opțional, sticlă mată.</string>
     <string name="su_tools_title">Unelte rapide</string>
     <string name="su_tools_sub">Alege scurtăturile afișate pe pagina principală.</string>
     <string name="su_ultra_title">Vrei viteză?</string>
@@ -426,4 +410,6 @@
     <string name="su_done_title">Totul e gata!</string>
     <string name="su_done_sub">Nelo-ul tău este pregătit.</string>
     <string name="su_done_text">Poți schimba totul mai târziu din Setări → Configurare rapidă.</string>
+    <string name="glass_title">Sticlă mată</string>
+    <string name="glass_sub">Bare și panouri translucide cu aspect de sticlă (blur real pe Android 12+)</string>
 </resources>
