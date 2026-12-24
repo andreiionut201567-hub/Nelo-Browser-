@@ -5,20 +5,6 @@
     android:layout_height="match_parent"
     android:background="@color/bg">
 
-    <ImageView
-        android:id="@+id/wallpaper"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop"
-        android:visibility="gone" />
-
-    <View
-        android:id="@+id/wallScrim"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
-
     <LinearLayout
         android:id="@+id/main"
         android:layout_width="match_parent"

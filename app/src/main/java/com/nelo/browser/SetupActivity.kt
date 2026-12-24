@@ -30,7 +30,6 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var back: MaterialButton
 
     private val pick = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) Wallpaper.importUri(this, uri)?.let { prefs.wallpaper = it }
         render()
     }
 
@@ -41,7 +40,6 @@ class SetupActivity : AppCompatActivity() {
             Step(Mascot.SEARCH, R.string.su_engine_title, R.string.su_engine_sub, this::stepEngine),
             Step(Mascot.LANGUAGE, R.string.su_lang_title, R.string.su_lang_sub, this::stepLanguage),
             Step(Mascot.ACCENT, R.string.su_accent_title, R.string.su_accent_sub, this::stepAccent),
-            Step(Mascot.WALLPAPER, R.string.su_wall_title, R.string.su_wall_sub, this::stepWallpaper),
             Step(Mascot.QUICK, R.string.su_tools_title, R.string.su_tools_sub, this::stepTools),
             Step(Mascot.ULTRA, R.string.su_ultra_title, R.string.su_ultra_sub, this::stepUltra),
             Step(Mascot.DESKTOP, R.string.su_desktop_title, R.string.su_desktop_sub, this::stepDesktop),
@@ -173,13 +171,6 @@ class SetupActivity : AppCompatActivity() {
             text = getString(Accent.list[cur].nameRes); gravity = Gravity.CENTER; textSize = 16f
             setTextColor(getColor(R.color.ink)); setPadding(0, dp(8), 0, dp(8))
         })
-    }
-
-    private fun stepWallpaper() {
-        choice(getString(R.string.wp_none), null, prefs.wallpaper.isEmpty()) { prefs.wallpaper = ""; render() }
-        for ((key, _, label) in Wallpaper.presets) choice(getString(label), null, prefs.wallpaper == "preset:$key") { prefs.wallpaper = "preset:$key"; render() }
-        add(Ui.row(this, getString(R.string.wp_gallery), getString(R.string.wp_gallery_sub), Ui.icon(this, R.drawable.ic_chevron)) { pick.launch(arrayOf("image/*")) })
-        switchRow(R.string.glass_title, R.string.glass_sub, prefs.glass) { prefs.glass = it }
     }
 
     private fun stepTools() {

@@ -103,7 +103,7 @@ class MainActivity : AppCompatActivity() {
     private var stoppedAt = 0L
     private var lastTouch = 0L
     private var appliedAccent = ""
-    private var appliedWall: String? = null
+    private var wallActive = false
     private val tickRun = object : Runnable {
         override fun run() { onTick(); handler.postDelayed(this, 1000) }
     }
@@ -403,6 +403,8 @@ class MainActivity : AppCompatActivity() {
             else -> R.string.home_tag
         })
         b.homeSearch.text = getString(R.string.home_search, e.label)
+        b.homeTitle.setTextColor(if (wallActive) Color.WHITE else getColor(R.color.ink))
+        b.homeTag.setTextColor(if (wallActive) Color.argb(220, 255, 255, 255) else getColor(R.color.muted))
         b.address.hint = getString(R.string.hint_address, e.label)
 
         if (t.error != null) {
@@ -411,8 +413,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         val dark = t.incognito
-        val fg = if (dark) Color.WHITE else getColor(R.color.ink)
-        b.addressBar.background = barBg(dark)
+        val onWall = wallActive && !t.hasPage && !t.incognito
+        val fg = if (dark || onWall) Color.WHITE else getColor(R.color.ink)
+        b.addressBar.background = if (onWall) Glass.pill(this, true) else barBg(dark)
         b.address.setTextColor(fg)
         b.address.setHintTextColor(if (dark) Color.parseColor("#9AA4B2") else getColor(R.color.muted))
         b.btnReload.imageTintList = ColorStateList.valueOf(fg)
@@ -1860,11 +1863,13 @@ class MainActivity : AppCompatActivity() {
         return m
     }
 
-    private fun toolChip(text: String, onClick: () -> Unit): TextView = TextView(this).apply {
-        this.text = text; textSize = 14f; setTextColor(getColor(R.color.ink)); gravity = android.view.Gravity.CENTER
+    private fun toolChip(text: String, dark: Boolean = wallActive, onClick: () -> Unit): TextView = TextView(this).apply {
+        this.text = text; textSize = 14f; setTextColor(if (dark) Color.WHITE else getColor(R.color.ink)); gravity = android.view.Gravity.CENTER
         val h = Ui.dp(this@MainActivity, 18); val v = Ui.dp(this@MainActivity, 12)
         setPadding(h, v, h, v)
-        background = if (prefs.glass) Glass.pill(this@MainActivity, false, 22) else this@MainActivity.getDrawable(R.drawable.bg_card_ripple)
+        background = if (dark) Glass.pill(this@MainActivity, true, 22) else if (prefs.glass) Glass.pill(this@MainActivity, false, 22) else android.graphics.drawable.GradientDrawable().apply {
+            setColor(Accent.soft(this@MainActivity)); cornerRadius = Ui.dp(this@MainActivity, 22).toFloat()
+        }
         isClickable = true
         setOnClickListener { onClick() }
     }
@@ -1898,7 +1903,7 @@ class MainActivity : AppCompatActivity() {
         })
         val grid = com.google.android.material.chip.ChipGroup(this).apply { chipSpacingHorizontal = dp(8); chipSpacingVertical = dp(8) }
         val actions = toolActions()
-        for ((id, label) in QuickTools.all) grid.addView(toolChip(getString(label)) { d.dismiss(); actions[id]?.invoke() })
+        for ((id, label) in QuickTools.all) grid.addView(toolChip(getString(label), false) { d.dismiss(); actions[id]?.invoke() })
         box.addView(grid)
         Fonts.apply(box, prefs.uiFont)
         d.setOnDismissListener { mv.stop() }
@@ -1909,22 +1914,9 @@ class MainActivity : AppCompatActivity() {
     private fun barBg(dark: Boolean): android.graphics.drawable.Drawable =
         if (prefs.glass) Glass.pill(this, dark) else getDrawable(if (dark) R.drawable.bg_pill_dark else R.drawable.bg_pill)!!
 
-    /** Wallpaper (în spatele paginii principale) și sticla mată pe bare. */
+    /** Aspectul barelor: sticlă mată sau plat, și fundalul paginii principale. */
     private fun applyLook() {
-        val key = prefs.wallpaper
-        val d = Wallpaper.load(this, key)
-        val has = d != null
-        if (appliedWall != key || (has && b.wallpaper.drawable == null)) {
-            b.wallpaper.setImageDrawable(d)
-            appliedWall = key
-        }
-        b.wallpaper.visibility = if (has) View.VISIBLE else View.GONE
-        b.wallScrim.visibility = if (has) View.VISIBLE else View.GONE
-        if (has) {
-            val a = prefs.wallDim.coerceIn(0, 80) * 255 / 100
-            b.wallScrim.setBackgroundColor((getColor(R.color.bg) and 0xFFFFFF) or (a shl 24))
-        }
-        b.homeLayer.setBackgroundColor(if (has) Color.TRANSPARENT else getColor(R.color.bg))
+        b.homeLayer.setBackgroundColor(getColor(R.color.bg))
         b.navBar.background = if (prefs.glass) Glass.pill(this) else getDrawable(R.drawable.bg_pill)
         current?.let { refreshWidgets(it) }
     }

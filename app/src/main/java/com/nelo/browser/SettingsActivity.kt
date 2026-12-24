@@ -35,7 +35,6 @@ class SettingsActivity : AppCompatActivity() {
         DOWNLOADS(R.string.set_downloads, R.string.set_downloads_sub, Mascot.DOWNLOAD),
         TABS(R.string.set_tabs, R.string.set_tabs_sub, Mascot.GROUPS),
         ACCENT(R.string.set_accent, R.string.set_accent_sub, Mascot.ACCENT),
-        WALLPAPER(R.string.set_wallpaper, R.string.set_wallpaper_sub, Mascot.WALLPAPER),
         TOOLS(R.string.set_tools, R.string.set_tools_sub, Mascot.QUICK)
     }
 
@@ -48,10 +47,6 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private lateinit var prefs: Prefs
-    private val pickWall = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) Wallpaper.importUri(this, uri)?.let { prefs.wallpaper = it }
-        render()
-    }
     private lateinit var content: LinearLayout
     private lateinit var hero: MascotView
     private var page: Page? = null
@@ -154,7 +149,6 @@ class SettingsActivity : AppCompatActivity() {
             Page.DOWNLOADS -> downloads()
             Page.TABS -> tabsPage()
             Page.ACCENT -> accentPage()
-            Page.WALLPAPER -> wallpaperPage()
             Page.TOOLS -> toolsPage()
         }
         Fonts.apply(content, prefs.uiFont)
@@ -488,14 +482,6 @@ class SettingsActivity : AppCompatActivity() {
             setTextColor(getColor(R.color.ink)); setPadding(0, dp(8), 0, dp(8))
         })
         note(R.string.accent_note)
-    }
-
-    private fun wallpaperPage() {
-        choiceRow(getString(R.string.wp_none), null, prefs.wallpaper.isEmpty()) { prefs.wallpaper = ""; render() }
-        for ((key, _, label) in Wallpaper.presets) choiceRow(getString(label), null, prefs.wallpaper == "preset:$key") { prefs.wallpaper = "preset:$key"; render() }
-        actionRow(R.string.wp_gallery, R.string.wp_gallery_sub) { pickWall.launch(arrayOf("image/*")) }
-        slider(R.string.wp_dim, 0, 80, 5, prefs.wallDim) { prefs.wallDim = it }
-        switchRow(R.string.glass_title, R.string.glass_sub, prefs.glass) { prefs.glass = it }
     }
 
     private fun toolsPage() {

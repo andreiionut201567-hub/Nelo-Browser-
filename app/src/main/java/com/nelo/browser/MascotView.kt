@@ -36,7 +36,6 @@ enum class Mascot(val res: Int, val tile: Boolean = false) {
     POSITION(R.raw.nart_position, true),
     THEME(R.raw.nart_theme, true),
     ACCENT(R.raw.nart_accent, true),
-    WALLPAPER(R.raw.nart_wallpaper, true),
     DESKTOP(R.raw.nart_desktop, true),
     QUICK(R.raw.nart_quick, true),
     SHARE(R.raw.nart_share, true),
