@@ -1,6 +1,8 @@
 package com.nelo.browser
 
 import android.app.DownloadManager
+import android.provider.Settings
+import android.widget.Toast
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -81,21 +83,39 @@ class DownloadsActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(Ui.dp(this@DownloadsActivity, 40), Ui.dp(this@DownloadsActivity, 40))
                     setOnClickListener { dm.remove(id); render() }
                 }
-                list.addView(Ui.row(this, c.getString(iTitle) ?: "", state, remove) {
+                val title = c.getString(iTitle) ?: ""
+                val rowV = Ui.row(this, title, state, remove) {
                     if (status == DownloadManager.STATUS_SUCCESSFUL) open(dm, id)
-                })
+                }
+                Ui.leading(this, Ui.icon(this, fileIcon(title)), rowV)
+                list.addView(rowV)
             }
         }
         if (count == 0) list.addView(Ui.note(this, getString(R.string.dl_empty)))
         Fonts.apply(list, prefs.uiFont)
     }
 
+    private fun fileIcon(name: String): Int =
+        if (name.lowercase().endsWith(".apk")) R.drawable.i_apk else R.drawable.i_file
+
+    /** Deschide un fișier descărcat. APK-urile se instalează, după ce permiți instalarea din surse necunoscute. */
     private fun open(dm: DownloadManager, id: Long) {
         val uri = dm.getUriForDownloadedFile(id) ?: return
-        val mime = dm.getMimeTypeForDownloadedFile(id)
+        val name = dm.query(DownloadManager.Query().setFilterById(id))?.use { c ->
+            if (c.moveToFirst()) c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_FILENAME)) ?: "" else ""
+        } ?: ""
+        val isApk = name.lowercase().endsWith(".apk") || dm.getMimeTypeForDownloadedFile(id) == "application/vnd.android.package-archive"
+        val mime = if (isApk) "application/vnd.android.package-archive" else (dm.getMimeTypeForDownloadedFile(id) ?: "*/*")
+        if (isApk && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.install_text, Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            return
+        }
         try {
-            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {
+            Toast.makeText(this, R.string.no_app_for_link, Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -1,6 +1,17 @@
 package com.nelo.browser
 
 import android.annotation.SuppressLint
+import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationCompat
+import android.widget.ImageView
+import android.content.pm.PackageManager
+import android.Manifest
+import android.content.IntentFilter
+import android.content.Context
+import android.content.BroadcastReceiver
+import android.app.PendingIntent
+import android.app.NotificationManager
+import android.app.NotificationChannel
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
@@ -166,6 +177,10 @@ class MainActivity : AppCompatActivity() {
         if (tabs.isEmpty() || start != null) newTab(start)
         if (savedInstanceState == null && prefs.clearOnExit) tabs.firstOrNull()?.web?.clearCache(true)
 
+        ContextCompat.registerReceiver(this, dlReceiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED)
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goBack()
         })
@@ -192,6 +207,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        activityResumed = true
         if (appliedAccent.isNotEmpty() && appliedAccent != prefs.accent) { recreate(); return }
         appliedAccent = prefs.accent
         lastTouch = SystemClock.elapsedRealtime()
@@ -220,6 +236,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        activityResumed = false
         handler.removeCallbacks(idleRun)
         handler.removeCallbacks(tickRun)
         handler.removeCallbacks(hibernateRun)
@@ -240,6 +257,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         runCatching { cm.unregisterNetworkCallback(netCb) }
+        runCatching { unregisterReceiver(dlReceiver) }
         handler.removeCallbacksAndMessages(null)
         if (isFinishing && prefs.clearOnExit) wipeData(false)
         tabs.forEach { it.web.destroy() }
@@ -766,7 +784,9 @@ class MainActivity : AppCompatActivity() {
                     "tel", "mailto", "sms", "geo" ->
                         try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
                 }
-                return true // orice altă schemă este blocată
+                if (u.scheme == null || u.scheme in blockedSchemes) return true // javascript:, data:, file: etc.
+                openExternal(u.toString())
+                return true
             }
 
             override fun onPageStarted(v: WebView, url: String, favicon: android.graphics.Bitmap?) {
@@ -939,12 +959,14 @@ class MainActivity : AppCompatActivity() {
             val req = DownloadManager.Request(Uri.parse(url))
                 .setMimeType(mime)
                 .addRequestHeader("User-Agent", ua)
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
                 .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
             if (prefs.dlWifiOnly) req.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI)
             CookieManager.getInstance().getCookie(url)?.let { req.addRequestHeader("Cookie", it) }
-            getSystemService(DownloadManager::class.java).enqueue(req)
-            Snackbar.make(b.root, getString(R.string.download_started, name), Snackbar.LENGTH_SHORT).show()
+            val id = getSystemService(DownloadManager::class.java).enqueue(req)
+            myDownloads[id] = name
+            showSheet(Mascot.DOWNLOAD, getString(R.string.dl_started_title), getString(R.string.dl_started_text, name),
+                getString(R.string.dl_open_downloads), getString(R.string.ok), onOk = { openDownloads() })
         } catch (e: Exception) {
             snack(R.string.download_failed)
         }
@@ -1874,23 +1896,6 @@ class MainActivity : AppCompatActivity() {
         setOnClickListener { onClick() }
     }
 
-    private fun refreshWidgets(t: Tab) {
-        if (b.homeLayer.visibility != View.VISIBLE) return
-        b.homeWidgets.removeAllViews()
-        if (t.incognito) { b.homeWidgetsScroll.visibility = View.GONE; return }
-        val actions = toolActions()
-        for (id in QuickTools.enabled(prefs)) {
-            val label = QuickTools.all.firstOrNull { it.first == id }?.second ?: continue
-            var text = getString(label)
-            if (id == "bookmarks") text += " · " + Bookmarks.all(prefs).size
-            if (id == "blocked") text += " · " + AdBlock.session.get()
-            b.homeWidgets.addView(toolChip(text) { actions[id]?.invoke() },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = Ui.dp(this@MainActivity, 8) })
-        }
-        b.homeWidgetsScroll.visibility = if (b.homeWidgets.childCount > 0) View.VISIBLE else View.GONE
-        Fonts.apply(b.homeWidgets, prefs.uiFont)
-    }
-
     private fun showQuickTools() {
         val d = BottomSheetDialog(this)
         val dp = { v: Int -> Ui.dp(this, v) }
@@ -1919,5 +1924,109 @@ class MainActivity : AppCompatActivity() {
         b.homeLayer.setBackgroundColor(getColor(R.color.bg))
         b.navBar.background = if (prefs.glass) Glass.pill(this) else getDrawable(R.drawable.bg_pill)
         current?.let { refreshWidgets(it) }
+    }
+
+    // ------------------------------------------------------------------ v2.1: descărcări, linkuri externe, pagina principală
+    private val blockedSchemes = setOf("javascript", "data", "file", "content", "about", "blob", "vbscript")
+    private val myDownloads = mutableMapOf<Long, String>()
+    private var activityResumed = false
+    private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private val dlReceiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context, intent: Intent) {
+            val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
+            val name = myDownloads.remove(id) ?: return
+            val dm = getSystemService(DownloadManager::class.java)
+            val ok = dm.query(DownloadManager.Query().setFilterById(id))?.use { c ->
+                c.moveToFirst() && c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) == DownloadManager.STATUS_SUCCESSFUL
+            } ?: false
+            notifyDownload(id, name, ok)
+            if (ok && activityResumed) {
+                showSheet(Mascot.DOWNLOAD, getString(R.string.dl_done_title), getString(R.string.dl_done_text, name),
+                    getString(R.string.dl_open_downloads), getString(R.string.cancel), onOk = { openDownloads() })
+            }
+        }
+    }
+
+    private fun notifyDownload(id: Long, name: String, ok: Boolean) {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("downloads", getString(R.string.dl_channel), NotificationManager.IMPORTANCE_DEFAULT))
+        val pi = PendingIntent.getActivity(this, id.toInt(), Intent(this, DownloadsActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = NotificationCompat.Builder(this, "downloads")
+            .setSmallIcon(R.drawable.i_download)
+            .setContentTitle(getString(if (ok) R.string.dl_done_title else R.string.download_failed))
+            .setContentText(name)
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build()
+        nm.notify(id.toInt(), n)
+    }
+
+    private fun openDownloads() = startActivity(Intent(this, DownloadsActivity::class.java))
+
+    /** Deschide un link către altă aplicație (ex. intent://, WhatsApp, Maps). Dacă nu există aplicație, încarcă fallback-ul. */
+    private fun openExternal(raw: String) {
+        try {
+            if (raw.startsWith("intent:")) {
+                val i = Intent.parseUri(raw, Intent.URI_INTENT_SCHEME)
+                try {
+                    startActivity(i)
+                } catch (e: ActivityNotFoundException) {
+                    val fb = i.getStringExtra("browser_fallback_url")
+                    if (fb != null && fb.startsWith("https://")) current?.let { load(it, fb, true) }
+                    else snack(R.string.no_app_for_link)
+                }
+            } else {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw)))
+            }
+        } catch (e: Exception) {
+            snack(R.string.no_app_for_link)
+        }
+    }
+
+    /** Pagina principală: o pastilă pentru fiecare unealtă, cu iconiță, în grilă de 4. */
+    private fun refreshWidgets(t: Tab) {
+        if (b.homeLayer.visibility != View.VISIBLE) return
+        b.homeWidgets.removeAllViews()
+        if (t.incognito) { b.homeWidgetsScroll.visibility = View.GONE; return }
+        val actions = toolActions()
+        val ids = QuickTools.enabled(prefs)
+        ids.chunked(4).forEach { chunk ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dp(this@MainActivity, 14) }
+            }
+            chunk.forEach { id ->
+                val item = QuickTools.all.firstOrNull { it.first == id } ?: return@forEach
+                row.addView(toolTile(getString(item.second), item.third) { actions[id]?.invoke() },
+                    LinearLayout.LayoutParams(0, -2, 1f))
+            }
+            repeat(4 - chunk.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f)) }
+            b.homeWidgets.addView(row)
+        }
+        b.homeWidgetsScroll.visibility = if (ids.isEmpty()) View.GONE else View.VISIBLE
+        Fonts.apply(b.homeWidgets, prefs.uiFont)
+    }
+
+    private fun toolTile(label: String, icon: Int, onClick: () -> Unit): LinearLayout {
+        val dp = { v: Int -> Ui.dp(this, v) }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            isClickable = true
+            setOnClickListener { onClick() }
+            setPadding(0, dp(4), 0, dp(4))
+            addView(FrameLayout(this@MainActivity).apply {
+                background = GradientDrawable().apply { setColor(Accent.soft(this@MainActivity)); cornerRadius = dp(18).toFloat() }
+                addView(ImageView(this@MainActivity).apply {
+                    setImageResource(icon)
+                    imageTintList = ColorStateList.valueOf(Accent.primary(this@MainActivity))
+                }, FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
+            }, LinearLayout.LayoutParams(dp(60), dp(60)))
+            addView(TextView(this@MainActivity).apply {
+                text = label; textSize = 12f; setTextColor(getColor(R.color.ink)); gravity = Gravity.CENTER; maxLines = 2
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        }
     }
 }

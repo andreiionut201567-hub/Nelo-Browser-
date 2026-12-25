@@ -77,4 +77,11 @@ object Ui {
         }
         return r
     }
+
+    /** Pune o iconiță în stânga unui rând. */
+    fun leading(c: Context, icon: View, row: LinearLayout): LinearLayout {
+        (icon as? ImageView)?.imageTintList = android.content.res.ColorStateList.valueOf(Accent.primary(c))
+        row.addView(icon, 0, LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)).apply { marginEnd = dp(c, 14) })
+        return row
+    }
 }

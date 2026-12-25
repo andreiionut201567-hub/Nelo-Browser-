@@ -412,4 +412,14 @@
     <string name="su_done_text">Poți schimba totul mai târziu din Setări → Configurare rapidă.</string>
     <string name="glass_title">Sticlă mată</string>
     <string name="glass_sub">Bare și panouri translucide cu aspect de sticlă (blur real pe Android 12+)</string>
+    <string name="dl_started_title">Descărcare pornită</string>
+    <string name="dl_started_text">%1$s se descarcă. O poți urmări în bara de notificări sau în Descărcări.</string>
+    <string name="dl_done_title">Descărcare gata</string>
+    <string name="dl_done_text">%1$s este gata. Atinge ca să deschizi Descărcările.</string>
+    <string name="dl_open_downloads">Deschide Descărcările</string>
+    <string name="dl_channel">Descărcări</string>
+    <string name="no_app_for_link">Nicio aplicație nu poate deschide acest link</string>
+    <string name="install_title">Permite instalarea</string>
+    <string name="install_text">Ca să instalezi această aplicație, permite Nelo să instaleze aplicații din surse necunoscute.</string>
+    <string name="dl_go_settings">Deschide setările</string>
 </resources>

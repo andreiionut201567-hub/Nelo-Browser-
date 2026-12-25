@@ -232,7 +232,7 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent(this, SetupActivity::class.java))
         })
         for (p in Page.values()) {
-            add(Ui.row(this, getString(p.title), getString(p.sub), Ui.icon(this, R.drawable.ic_chevron)) { open(p) })
+            add(Ui.leading(this, Ui.icon(this, pageIcon(p)), Ui.row(this, getString(p.title), getString(p.sub), Ui.icon(this, R.drawable.ic_chevron)) { open(p) }))
         }
         section(R.string.sec_info)
         add(Ui.row(this, getString(R.string.menu_about), null, Ui.icon(this, R.drawable.ic_chevron)) {
@@ -488,5 +488,22 @@ class SettingsActivity : AppCompatActivity() {
         val on = QuickTools.enabled(prefs)
         for ((id, label) in QuickTools.all) switchRow(label, null, id in on) { QuickTools.set(prefs, id, it) }
         note(R.string.tools_note)
+    }
+
+    private fun pageIcon(p: Page): Int = when (p) {
+        Page.GENERAL -> R.drawable.i_gear
+        Page.LAYOUT -> R.drawable.i_split
+        Page.FONTS -> R.drawable.i_notes
+        Page.SEARCH -> R.drawable.ic_search
+        Page.LANGUAGE -> R.drawable.i_translate
+        Page.SECURITY -> R.drawable.ic_shield
+        Page.PROTECTION -> R.drawable.i_alert
+        Page.ADBLOCK -> R.drawable.i_block
+        Page.KID -> R.drawable.i_info
+        Page.PRIVACY -> R.drawable.i_incognito
+        Page.LOCK -> R.drawable.ic_lock
+        Page.DOWNLOADS -> R.drawable.i_download
+        Page.TABS -> R.drawable.i_tab_new
+        else -> R.drawable.i_grid
     }
 }

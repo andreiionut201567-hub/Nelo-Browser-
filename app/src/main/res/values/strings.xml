@@ -412,4 +412,14 @@
     <string name="su_done_text">You can change everything later in Settings → Quick setup.</string>
     <string name="glass_title">Frosted glass</string>
     <string name="glass_sub">Translucent bars and panels with a soft glass look (real blur on Android 12+)</string>
+    <string name="dl_started_title">Download started</string>
+    <string name="dl_started_text">%1$s is downloading. Follow it in the notification bar or in Downloads.</string>
+    <string name="dl_done_title">Download complete</string>
+    <string name="dl_done_text">%1$s is ready. Tap to open Downloads.</string>
+    <string name="dl_open_downloads">Open Downloads</string>
+    <string name="dl_channel">Downloads</string>
+    <string name="no_app_for_link">No app can open this link</string>
+    <string name="install_title">Allow installs</string>
+    <string name="install_text">To install this app, allow Nelo to install apps from unknown sources.</string>
+    <string name="dl_go_settings">Open settings</string>
 </resources>
