@@ -1031,7 +1031,6 @@ class MainActivity : AppCompatActivity() {
         // Stilul se aplică după ce Material și-a terminat propria configurare a foii.
         setOnShowListener {
             Glass.style(this@MainActivity, this, prefs.glass)
-            if (prefs.glass) Glass.frostBehind(b.content, this)
         }
         show()
     }
