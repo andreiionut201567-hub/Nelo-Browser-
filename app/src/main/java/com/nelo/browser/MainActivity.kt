@@ -298,8 +298,17 @@ class MainActivity : AppCompatActivity() {
         }
         b.address.setOnFocusChangeListener { _, focused ->
             if (focused) b.address.post { b.address.selectAll() }
+            else if (searchOpen) { searchOpen = false; refreshUi() }
         }
-        b.homeSearch.setOnClickListener { focusAddress() }
+        b.homeSearch.setOnClickListener {
+            searchOpen = true
+            refreshUi()
+            b.addressBar.post {
+                b.addressBar.translationY = -b.addressBar.height.toFloat()
+                b.addressBar.animate().translationY(0f).setDuration(260).start()
+            }
+            focusAddress()
+        }
         b.swipe.setColorSchemeColors(Accent.primary(this))
         b.swipe.setOnChildScrollUpCallback { _, _ -> current?.web?.canScrollVertically(-1) == true }
         b.swipe.setOnRefreshListener {
@@ -357,6 +366,7 @@ class MainActivity : AppCompatActivity() {
         val t = current ?: return
         val text = b.address.text.toString().trim()
         if (text.isEmpty()) return
+        searchOpen = false
         b.address.clearFocus()
         b.main.requestFocus()
         hideKeyboard()
@@ -411,6 +421,9 @@ class MainActivity : AppCompatActivity() {
             !locked && t.error == null && t.hasPage && t.loading && !t.painted)
         showLayer(b.lockLayer, b.lockMascot, Mascot.LOCK, locked)
         b.btnLockTabs.visibility = if (appLocked) View.GONE else View.VISIBLE
+        b.addressBar.visibility = if (home && !searchOpen) View.GONE else View.VISIBLE
+        b.homeSearch.visibility = if (searchOpen) View.GONE else View.VISIBLE
+        if (home) refreshWidgets(t)
         if (home && !wasHome) { sleeping = false; scheduleIdle() }
         if (!home) handler.removeCallbacks(idleRun)
 
@@ -818,6 +831,7 @@ class MainActivity : AppCompatActivity() {
                 if (!tab.hasPage) return
                 tab.loading = false
                 tab.painted = true
+                if (!tab.incognito && tab.error == null) History.add(this@MainActivity, url, tab.title)
                 changed(tab)
                 onPageDone(tab)
             }
@@ -926,6 +940,7 @@ class MainActivity : AppCompatActivity() {
         CookieManager.getInstance().removeAllCookies(null)
         CookieManager.getInstance().flush()
         WebStorage.getInstance().deleteAllData()
+        History.clear(this)
         if (show) showMascot(Mascot.PRIVACY, R.string.cleared_title, R.string.cleared_text)
     }
 
@@ -1931,6 +1946,7 @@ class MainActivity : AppCompatActivity() {
     private val blockedSchemes = setOf("javascript", "data", "file", "content", "about", "blob", "vbscript")
     private val myDownloads = mutableMapOf<Long, String>()
     private var activityResumed = false
+    private var searchOpen = false
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val dlReceiver = object : BroadcastReceiver() {
@@ -1986,31 +2002,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Pagina principală: o pastilă pentru fiecare unealtă, cu iconiță, în grilă de 4. */
+    /** Pagina principală: comenzi rapide ca site-uri, sau istoricul când cauți. */
     private fun refreshWidgets(t: Tab) {
         if (b.homeLayer.visibility != View.VISIBLE) return
         b.homeWidgets.removeAllViews()
-        if (t.incognito) { b.homeWidgetsScroll.visibility = View.GONE; return }
-        val actions = toolActions()
-        val ids = QuickTools.enabled(prefs)
-        ids.chunked(4).forEach { chunk ->
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dp(this@MainActivity, 14) }
+        b.homeWidgetsScroll.visibility = View.VISIBLE
+        if (searchOpen) {
+            val items = History.list(this, 8)
+            if (items.isEmpty()) {
+                b.homeWidgets.addView(Ui.note(this, getString(R.string.history_empty)))
+            } else items.forEach { (url, title) ->
+                val host = Uri.parse(url).host ?: url
+                b.homeWidgets.addView(Ui.leading(this, Ui.icon(this, R.drawable.ic_search),
+                    Ui.row(this, title.ifBlank { host }, host, null) { load(t, url) }))
             }
-            chunk.forEach { id ->
-                val item = QuickTools.all.firstOrNull { it.first == id } ?: return@forEach
-                row.addView(toolTile(getString(item.second), item.third) { actions[id]?.invoke() },
-                    LinearLayout.LayoutParams(0, -2, 1f))
+        } else {
+            Sites.list.chunked(4).forEach { chunk ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dp(this@MainActivity, 14) }
+                }
+                chunk.forEach { site ->
+                    row.addView(siteTile(site) { load(t, site.url) }, LinearLayout.LayoutParams(0, -2, 1f))
+                }
+                repeat(4 - chunk.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f)) }
+                b.homeWidgets.addView(row)
             }
-            repeat(4 - chunk.size) { row.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f)) }
-            b.homeWidgets.addView(row)
         }
-        b.homeWidgetsScroll.visibility = if (ids.isEmpty()) View.GONE else View.VISIBLE
         Fonts.apply(b.homeWidgets, prefs.uiFont)
     }
 
-    private fun toolTile(label: String, icon: Int, onClick: () -> Unit): LinearLayout {
+    private fun siteTile(site: Site, onClick: () -> Unit): LinearLayout {
         val dp = { v: Int -> Ui.dp(this, v) }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -2019,15 +2041,16 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { onClick() }
             setPadding(0, dp(4), 0, dp(4))
             addView(FrameLayout(this@MainActivity).apply {
-                background = GradientDrawable().apply { setColor(Accent.soft(this@MainActivity)); cornerRadius = dp(18).toFloat() }
-                addView(ImageView(this@MainActivity).apply {
-                    setImageResource(icon)
-                    imageTintList = ColorStateList.valueOf(Accent.primary(this@MainActivity))
-                }, FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
+                background = GradientDrawable().apply { setColor(site.color); cornerRadius = dp(18).toFloat() }
+                addView(TextView(this@MainActivity).apply {
+                    text = site.initials; setTextColor(Color.WHITE); textSize = 18f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER
+                }, FrameLayout.LayoutParams(-1, -1))
             }, LinearLayout.LayoutParams(dp(60), dp(60)))
             addView(TextView(this@MainActivity).apply {
-                text = label; textSize = 12f; setTextColor(getColor(R.color.ink)); gravity = Gravity.CENTER; maxLines = 2
+                text = site.name; textSize = 12f; setTextColor(getColor(R.color.ink)); gravity = Gravity.CENTER; maxLines = 1
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
     }
+
 }
