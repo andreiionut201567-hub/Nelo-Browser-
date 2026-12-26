@@ -2041,11 +2041,16 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { onClick() }
             setPadding(0, dp(4), 0, dp(4))
             addView(FrameLayout(this@MainActivity).apply {
-                background = GradientDrawable().apply { setColor(site.color); cornerRadius = dp(18).toFloat() }
-                addView(TextView(this@MainActivity).apply {
-                    text = site.initials; setTextColor(Color.WHITE); textSize = 18f
-                    setTypeface(typeface, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER
-                }, FrameLayout.LayoutParams(-1, -1))
+                background = GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), 0x1F000000)
+                }
+                addView(ImageView(this@MainActivity).apply {
+                    setImageResource(site.icon)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    contentDescription = site.name
+                }, FrameLayout.LayoutParams(-1, -1).apply { setMargins(dp(10), dp(10), dp(10), dp(10)) })
             }, LinearLayout.LayoutParams(dp(60), dp(60)))
             addView(TextView(this@MainActivity).apply {
                 text = site.name; textSize = 12f; setTextColor(getColor(R.color.ink)); gravity = Gravity.CENTER; maxLines = 1
