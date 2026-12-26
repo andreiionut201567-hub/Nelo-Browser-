@@ -38,7 +38,7 @@ object Glass {
             w?.setDimAmount(0.18f)
             if (Build.VERSION.SDK_INT >= 31) w?.setBackgroundBlurRadius(70)
             val base = if (night(ctx)) 0xFF262626.toInt() else 0xFFFFFFFF.toInt()
-            val alpha = if (Build.VERSION.SDK_INT >= 31) 0xB8 else 0xF2
+            val alpha = if (Build.VERSION.SDK_INT >= 31) (if (night(ctx)) 0x99 else 0xB3) else 0xF2
             sheet.background = GradientDrawable().apply {
                 setColor((base and 0xFFFFFF) or (alpha shl 24))
                 val r = Ui.dp(ctx, 28).toFloat()

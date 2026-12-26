@@ -1028,9 +1028,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(content)
         behavior.skipCollapsed = true
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        // Stilul se aplică după ce Material și-a terminat propria configurare a foii.
+        setOnShowListener {
+            Glass.style(this@MainActivity, this, prefs.glass)
+            if (prefs.glass) Glass.frostBehind(b.content, this)
+        }
         show()
-        Glass.style(this@MainActivity, this, prefs.glass)
-        if (prefs.glass) Glass.frostBehind(b.content, this)
     }
 
     private fun showSheet(
