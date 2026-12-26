@@ -1,5 +1,6 @@
 package com.nelo.browser
 
+import android.net.Uri
 import android.app.DownloadManager
 import android.provider.Settings
 import android.widget.Toast
