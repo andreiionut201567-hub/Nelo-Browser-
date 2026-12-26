@@ -22,7 +22,7 @@ class Prefs(context: Context) {
     var onboarded by bool("onboarded", false)
     var langInit by bool("langInit", false)
     var accent by str("accent", "royal")
-    var glass by bool("glass", false)
+    var glass by bool("glass", true)
     var desktopDefault by bool("desktopDefault", false)
     var quickTools by str("quickTools", "bookmarks,blocked,downloads,share,screenshot,desktop,incognito,ultra")
 

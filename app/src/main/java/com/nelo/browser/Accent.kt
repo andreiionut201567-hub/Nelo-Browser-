@@ -33,7 +33,7 @@ object Accent {
 
     /** Culoare deschisă, pentru fundaluri selectate. */
     fun soft(ctx: Context): Int {
-        val p = primary(ctx); val base = if (isNight(ctx)) 0xFF0E1117.toInt() else Color.WHITE; val k = if (isNight(ctx)) 0.22f else 0.12f
+        val p = primary(ctx); val base = if (isNight(ctx)) 0xFF121212.toInt() else Color.WHITE; val k = if (isNight(ctx)) 0.22f else 0.12f
         fun m(a: Int, b: Int) = (a * k + b * (1 - k)).toInt()
         return Color.rgb(m(Color.red(p), Color.red(base)), m(Color.green(p), Color.green(base)), m(Color.blue(p), Color.blue(base)))
     }

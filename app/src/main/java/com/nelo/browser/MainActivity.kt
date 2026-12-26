@@ -1029,7 +1029,8 @@ class MainActivity : AppCompatActivity() {
         behavior.skipCollapsed = true
         behavior.state = BottomSheetBehavior.STATE_EXPANDED
         show()
-        if (prefs.glass) Glass.sheet(this)
+        Glass.style(this@MainActivity, this, prefs.glass)
+        if (prefs.glass) Glass.frostBehind(b.content, this)
     }
 
     private fun showSheet(
